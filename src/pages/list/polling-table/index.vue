@@ -1,5 +1,4 @@
 <script setup>
-  import { computed, ref } from 'vue'
   import { message } from 'ant-design-vue'
   import { mockFetchDeployTasks, mockResetDeployTasks } from '@/mock/data.js'
   import { PriorityEnum, TaskStatusEnum } from '@/utils/enum.js'

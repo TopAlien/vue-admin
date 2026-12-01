@@ -1,5 +1,4 @@
 <script setup>
-  import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
   import { message } from 'ant-design-vue'
 
   const quality = ref(0.75)

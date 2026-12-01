@@ -1,5 +1,4 @@
 <script setup>
-  import { ref } from 'vue'
   import RadiusTab from '@/components/radius-tabs/index.vue'
 
   const activeKey = ref('2')

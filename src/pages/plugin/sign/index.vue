@@ -1,5 +1,4 @@
 <script setup>
-  import { reactive, ref } from 'vue'
   import vueEsign from 'vue-esign'
   import { message } from 'ant-design-vue'
 

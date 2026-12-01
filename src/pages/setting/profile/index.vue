@@ -1,5 +1,4 @@
 <script setup>
-  import { reactive, ref } from 'vue'
   import { setLockPas } from '@/utils/storage'
   import { message } from 'ant-design-vue'
 

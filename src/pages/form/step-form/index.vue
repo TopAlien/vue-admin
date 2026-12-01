@@ -1,5 +1,4 @@
 <script setup>
-  import { ref } from 'vue'
   import { message } from 'ant-design-vue'
   import { DepartmentEnum, PriorityEnum } from '@/utils/enum.js'
 

@@ -1,5 +1,4 @@
 <script setup>
-  import { computed, ref } from 'vue'
   import { useVirtualList } from '@vueuse/core'
   import { DepartmentEnum, PublishStatusEnum } from '@/utils/enum.js'
 

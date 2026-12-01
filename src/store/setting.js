@@ -1,4 +1,3 @@
-import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getLock, setLock } from '@/utils/storage.js'
 

@@ -1,5 +1,4 @@
 <script setup>
-  import { ref, computed, watch, onUnmounted } from 'vue'
   import { useRouter } from 'vue-router'
   import useSettingStore from '@/store/setting.js'
   import useSideMenuStore from '@/store/side-menu.js'

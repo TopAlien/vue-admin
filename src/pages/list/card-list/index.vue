@@ -1,5 +1,4 @@
 <script setup>
-  import { computed } from 'vue'
   import useFetch from '@/hooks/use-fetch'
   import { API_POSTS } from '@/service/posts/index.js'
 

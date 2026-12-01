@@ -3,6 +3,7 @@ import path from 'node:path'
 import vue from '@vitejs/plugin-vue'
 import { envParse } from 'vite-plugin-env-parse'
 import UnoCSS from 'unocss/vite'
+import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { AntDesignVueResolver } from 'unplugin-vue-components/resolvers'
 
@@ -17,7 +18,18 @@ export default defineConfig({
     vue(),
     envParse(),
     UnoCSS(),
+    AutoImport({
+      imports: ['vue', { dayjs: [['default', 'dayjs']] }],
+      dts: 'auto-imports.d.ts',
+      dtsMode: 'overwrite',
+      eslintrc: {
+        enabled: true,
+        filepath: './eslint-auto-imports.mjs',
+        globalsPropValue: 'readonly'
+      }
+    }),
     Components({
+      dirs: ['src/components'],
       resolvers: [
         AntDesignVueResolver({
           importStyle: false // css in js
@@ -27,7 +39,7 @@ export default defineConfig({
   ],
   server: {
     warmup: {
-      clientFiles: ['./index.html', './src/components/global.component.js']
+      clientFiles: ['./index.html']
     }
   },
   css: {

@@ -11,6 +11,6 @@
     "allowJs": true,
     "checkJs": false
   },
-  "include": ["src/**/*.js", "src/**/*.vue", "env.d.ts"],
+  "include": ["src/**/*.js", "src/**/*.vue", "test/**/*.js", "env.d.ts", "auto-imports.d.ts"],
   "exclude": ["node_modules", "dist"]
 }

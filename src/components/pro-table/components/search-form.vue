@@ -1,7 +1,4 @@
 <script setup>
-  import { computed, ref, watch } from 'vue'
-  import dayjs from 'dayjs'
-
   const props = defineProps({
     /** 可用于搜索的标准化列配置 */
     columns: {

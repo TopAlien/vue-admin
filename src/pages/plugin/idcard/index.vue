@@ -1,5 +1,4 @@
 <script setup>
-  import { ref } from 'vue'
   import idCard from 'idcard'
 
   const formRef = ref(null)

@@ -1,5 +1,4 @@
 <script setup>
-  import { ref } from 'vue'
   import Print from '@/utils/print/index.js'
 
   const tem1Print = new Print('tem1')

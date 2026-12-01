@@ -1,5 +1,4 @@
 <script setup>
-  import { computed, ref } from 'vue'
   import { message } from 'ant-design-vue'
 
   const leftText = ref(

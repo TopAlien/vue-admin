@@ -1,6 +1,4 @@
 <script setup>
-  import { ref } from 'vue'
-
   const model = ref({})
 </script>
 

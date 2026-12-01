@@ -1,17 +1,5 @@
 <script setup>
-  import {
-    Comment,
-    Fragment,
-    computed,
-    defineComponent,
-    h,
-    nextTick,
-    onMounted,
-    onUnmounted,
-    ref,
-    useAttrs,
-    watch
-  } from 'vue'
+  import { Comment, Fragment } from 'vue'
   import {
     useClipboard,
     useDebounceFn,
@@ -32,11 +20,12 @@
     Tag,
     message
   } from 'ant-design-vue'
-  import dayjs from 'dayjs'
-  import { cloneDeep, isObject } from 'lodash-es'
-  import { EditableModeEnum, TableDensityEnum } from '@/utils/enum.js'
+  import { isObject } from 'lodash-es'
+  import { TableDensityEnum } from '@/utils/enum.js'
   import SearchForm from './components/search-form.vue'
   import ColumnSetting from './components/column-setting.vue'
+  import { DEFAULT_PAGE_SIZE, useProTableData } from './use-pro-table-data.js'
+  import { useProTableEditing } from './use-pro-table-editing.js'
 
   defineOptions({
     inheritAttrs: false
@@ -46,17 +35,11 @@
   // 常量定义
   // =========================================================================
 
-  /** 默认每页条数 */
-  const DEFAULT_PAGE_SIZE = 10
-
   /** 窗口尺寸变化重算滚动高度防抖时间（毫秒） */
   const RESIZE_DEBOUNCE_MS = 120
 
   /** 区域滚动最小保底高度（像素） */
   const MIN_SCROLL_HEIGHT = 200
-
-  /** 定时轮询最小间隔（毫秒），与官方 ProTable 一致设为 2000ms */
-  const MIN_POLLING_INTERVAL_MS = 2000
 
   /** 内部占用的具名插槽，不透传给底层 a-table */
   const INTERNAL_SLOT_NAMES = new Set([
@@ -120,7 +103,7 @@
       default: () => ({
         total: 0,
         current: 1,
-        pageSize: 10
+        pageSize: DEFAULT_PAGE_SIZE
       })
     },
     /** 标准列配置（{ title, dataIndex, valueType, valueEnum, search, editable, ... }） */
@@ -448,215 +431,41 @@
   })
 
   // =========================================================================
-  // request 托管数据源、防抖、数据钩子与定时轮询（polling）
+  // 托管数据与查询交互
   // =========================================================================
 
-  const isManagedMode = computed(() => typeof props.request === 'function')
-
-  const innerDataSource = ref([])
-  const innerLoading = ref(false)
   const searchValues = ref({})
-  const lastSorter = ref({})
-  const lastFilters = ref({})
-
-  const innerPagination = ref({
-    current: isObject(props.pagination) ? props.pagination.current || 1 : 1,
-    pageSize: isObject(props.pagination)
-      ? props.pagination.pageSize || DEFAULT_PAGE_SIZE
-      : DEFAULT_PAGE_SIZE,
-    total: isObject(props.pagination) ? props.pagination.total || 0 : 0
+  const {
+    isManagedMode,
+    isPollingActive,
+    mergedDataSource,
+    mergedLoading,
+    mergedPagination,
+    getMergedParams,
+    handleTableChange,
+    reload,
+    reloadFromFirstPage,
+    resetPage,
+    replaceRow,
+    removeRow
+  } = useProTableData(props, attrs, emit, {
+    activeMenuKey,
+    toolbarSearchConfig,
+    toolbarKeyword,
+    searchValues
   })
-
-  let requestSeq = 0
-  let pollingTimer = null
-
-  const clearPollingTimer = () => {
-    if (pollingTimer !== null) {
-      clearTimeout(pollingTimer)
-      pollingTimer = null
-    }
-  }
-
-  const getActivePollingInterval = () => {
-    const raw =
-      typeof props.polling === 'function' ? props.polling(innerDataSource.value) : props.polling
-    const ms = Number(raw)
-    if (!ms || Number.isNaN(ms) || ms <= 0) return 0
-    return Math.max(ms, MIN_POLLING_INTERVAL_MS)
-  }
-
-  const isPollingActive = computed(() => isManagedMode.value && getActivePollingInterval() > 0)
-
-  const getMergedParams = () => {
-    const menuParamName = props.toolbar?.menu?.paramName
-    const menuPatch =
-      menuParamName && activeMenuKey.value !== undefined
-        ? { [menuParamName]: activeMenuKey.value }
-        : {}
-
-    const keywordPatch =
-      toolbarSearchConfig.value && toolbarKeyword.value.trim()
-        ? { [toolbarSearchConfig.value.name]: toolbarKeyword.value.trim() }
-        : {}
-
-    const rawParams = {
-      ...props.params,
-      ...menuPatch,
-      ...keywordPatch,
-      ...searchValues.value,
-      ...(props.pagination === false
-        ? {}
-        : {
-            current: innerPagination.value.current,
-            pageSize: innerPagination.value.pageSize
-          })
-    }
-
-    return typeof props.beforeSearchSubmit === 'function'
-      ? props.beforeSearchSubmit(rawParams)
-      : rawParams
-  }
-
-  const scheduleNextPoll = () => {
-    clearPollingTimer()
-    const interval = getActivePollingInterval()
-    if (!isManagedMode.value || !interval) return
-
-    pollingTimer = setTimeout(() => {
-      executeFetch()
-    }, interval)
-  }
-
-  const executeFetch = async () => {
-    if (!isManagedMode.value) return
-
-    clearPollingTimer()
-    const currentSeq = ++requestSeq
-    innerLoading.value = true
-
-    try {
-      const requestParams = getMergedParams()
-      const response = await props.request(requestParams, lastSorter.value, lastFilters.value)
-
-      if (currentSeq !== requestSeq) return
-
-      let nextList = []
-      if (Array.isArray(response)) {
-        nextList = response
-        innerPagination.value.total = response.length
-      } else if (response && typeof response === 'object') {
-        nextList = response.data ?? []
-        innerPagination.value.total =
-          typeof response.total === 'number' ? response.total : nextList.length
-      }
-
-      innerDataSource.value =
-        typeof props.postData === 'function' ? props.postData(nextList) : nextList
-
-      emit('load', innerDataSource.value)
-    } catch (error) {
-      if (currentSeq === requestSeq) {
-        emit('requestError', error)
-      }
-    } finally {
-      if (currentSeq === requestSeq) {
-        innerLoading.value = false
-        scheduleNextPoll()
-      }
-    }
-  }
-
-  const debouncedFetch = computed(() =>
-    props.debounceTime > 0 ? useDebounceFn(executeFetch, props.debounceTime) : executeFetch
-  )
-
-  const triggerFetch = () => debouncedFetch.value()
-
-  watch(
-    () => props.polling,
-    () => {
-      if (getActivePollingInterval() > 0) {
-        scheduleNextPoll()
-      } else {
-        clearPollingTimer()
-      }
-    }
-  )
-
-  watch(
-    () => props.params,
-    () => {
-      if (!isManagedMode.value) return
-      innerPagination.value.current = 1
-      triggerFetch()
-    },
-    { deep: true }
-  )
-
-  const mergedDataSource = computed(() => {
-    const rawList = isManagedMode.value
-      ? innerDataSource.value
-      : (props.dataSource ?? attrs['data-source'] ?? [])
-    if (!isManagedMode.value && typeof props.postData === 'function') {
-      return props.postData(rawList)
-    }
-    return rawList
-  })
-
-  const mergedLoading = computed(() =>
-    isManagedMode.value ? innerLoading.value : (props.loading ?? attrs.loading ?? false)
-  )
-
-  const mergedPagination = computed(() => {
-    if (props.pagination === false) return false
-
-    const userPagination = isObject(props.pagination) ? props.pagination : {}
-    const base = {
-      showQuickJumper: true,
-      showSizeChanger: true,
-      showTotal: (total) => `共计 ${total} 条`,
-      ...userPagination
-    }
-
-    if (isManagedMode.value) {
-      return {
-        ...base,
-        current: innerPagination.value.current,
-        pageSize: innerPagination.value.pageSize,
-        total: innerPagination.value.total
-      }
-    }
-
-    return base
-  })
-
-  const handleTableChange = (paginationInfo, filters, sorter, extra) => {
-    emit('change', paginationInfo, filters, sorter, extra)
-
-    if (!isManagedMode.value) return
-
-    if (paginationInfo) {
-      innerPagination.value.current = paginationInfo.current
-      innerPagination.value.pageSize = paginationInfo.pageSize
-    }
-    lastFilters.value = filters || {}
-    lastSorter.value = sorter || {}
-    triggerFetch()
-  }
 
   const handleMenuTabChange = (key) => {
     activeMenuKey.value = key
     props.toolbar?.menu?.onChange?.(key)
     if (isManagedMode.value) {
-      innerPagination.value.current = 1
-      triggerFetch()
+      reloadFromFirstPage()
     }
   }
 
   const handleToolbarKeywordSearch = () => {
     if (isManagedMode.value) {
-      innerPagination.value.current = 1
-      triggerFetch()
+      reloadFromFirstPage()
     } else {
       emit('submit', { [toolbarSearchConfig.value?.name || 'keyword']: toolbarKeyword.value })
     }
@@ -666,8 +475,7 @@
     searchValues.value = values
     emit('submit', values)
     if (isManagedMode.value) {
-      innerPagination.value.current = 1
-      triggerFetch()
+      reloadFromFirstPage()
     }
   }
 
@@ -676,20 +484,12 @@
     toolbarKeyword.value = ''
     emit('reset', values)
     if (isManagedMode.value) {
-      innerPagination.value.current = 1
-      triggerFetch()
+      reloadFromFirstPage()
     }
-  }
-
-  const reload = () => {
-    if (isManagedMode.value) {
-      return executeFetch()
-    }
-    emit('reload')
   }
 
   const reloadAndRest = () => {
-    innerPagination.value.current = 1
+    resetPage()
     clearSelected()
     return reload()
   }
@@ -706,115 +506,15 @@
   // 行内编辑（EditableProTable 核心能力）
   // =========================================================================
 
-  const editableConfig = computed(() => {
-    if (!props.editable) return null
-    return {
-      type: EditableModeEnum.SINGLE,
-      ...(isObject(props.editable) ? props.editable : {})
-    }
-  })
-
-  const editingKeys = ref([])
-  const editingDraftMap = ref({})
-
-  const isRowEditing = (rowKey) => editingKeys.value.includes(rowKey)
-
-  const startEditable = (rowKey, customRecord) => {
-    if (!editableConfig.value) return false
-
-    if (
-      editableConfig.value.type === EditableModeEnum.SINGLE &&
-      editingKeys.value.length > 0 &&
-      !editingKeys.value.includes(rowKey)
-    ) {
-      message.warning('当前仅支持同时编辑一行，请先保存或取消正在编辑的行')
-      return false
-    }
-
-    const targetRow =
-      customRecord ||
-      mergedDataSource.value.find((item, idx) => resolveRowKey(item, idx) === rowKey)
-
-    if (!targetRow) return false
-
-    editingDraftMap.value[rowKey] = cloneDeep(targetRow)
-    if (!editingKeys.value.includes(rowKey)) {
-      editingKeys.value.push(rowKey)
-    }
-    return true
-  }
-
-  const cancelEditable = (rowKey) => {
-    const originRow = mergedDataSource.value.find((item, idx) => resolveRowKey(item, idx) === rowKey)
-    editingKeys.value = editingKeys.value.filter((key) => key !== rowKey)
-    delete editingDraftMap.value[rowKey]
-    editableConfig.value?.onCancel?.(rowKey, originRow)
-  }
-
-  const saveEditable = async (rowKey) => {
-    const draft = editingDraftMap.value[rowKey]
-    if (!draft) return
-
-    const rowIndex = mergedDataSource.value.findIndex(
-      (item, idx) => resolveRowKey(item, idx) === rowKey
-    )
-    const originRow = rowIndex >= 0 ? mergedDataSource.value[rowIndex] : undefined
-
-    await editableConfig.value?.onSave?.(rowKey, draft, originRow)
-
-    // 更新本地数据源以保证即时反馈
-    if (isManagedMode.value && rowIndex >= 0) {
-      const next = [...innerDataSource.value]
-      next[rowIndex] = cloneDeep(draft)
-      innerDataSource.value = next
-    } else if (!isManagedMode.value && Array.isArray(props.dataSource) && rowIndex >= 0) {
-      const next = [...props.dataSource]
-      next[rowIndex] = cloneDeep(draft)
-      emit('update:dataSource', next)
-    }
-
-    editingKeys.value = editingKeys.value.filter((key) => key !== rowKey)
-    delete editingDraftMap.value[rowKey]
-  }
-
-  const deleteEditable = async (rowKey) => {
-    const rowIndex = mergedDataSource.value.findIndex(
-      (item, idx) => resolveRowKey(item, idx) === rowKey
-    )
-    const originRow = rowIndex >= 0 ? mergedDataSource.value[rowIndex] : undefined
-
-    await editableConfig.value?.onDelete?.(rowKey, originRow)
-
-    if (isManagedMode.value && rowIndex >= 0) {
-      innerDataSource.value = innerDataSource.value.filter((_, idx) => idx !== rowIndex)
-      innerPagination.value.total = Math.max(0, innerPagination.value.total - 1)
-    } else if (!isManagedMode.value && Array.isArray(props.dataSource) && rowIndex >= 0) {
-      emit(
-        'update:dataSource',
-        props.dataSource.filter((_, idx) => idx !== rowIndex)
-      )
-    }
-
-    editingKeys.value = editingKeys.value.filter((key) => key !== rowKey)
-    delete editingDraftMap.value[rowKey]
-  }
-
-  const isColumnEditable = (column, text, record, index) => {
-    if (!editableConfig.value) return false
-    if (
-      column.valueType === 'index' ||
-      column.valueType === 'indexBorder' ||
-      column.valueType === 'option' ||
-      column.key === 'action'
-    ) {
-      return false
-    }
-    if (column.editable === false) return false
-    if (typeof column.editable === 'function') {
-      return column.editable(text, record, index)
-    }
-    return true
-  }
+  const {
+    editingDraftMap,
+    isRowEditing,
+    startEditable,
+    cancelEditable,
+    saveEditable,
+    deleteEditable,
+    isColumnEditable
+  } = useProTableEditing(props, resolveRowKey, { mergedDataSource, replaceRow, removeRow })
 
   const renderEditableInput = (column, rowKey) => {
     const draft = editingDraftMap.value[rowKey]
@@ -1156,7 +856,7 @@
 
   const hasBuiltInColumnRenderer = computed(
     () =>
-      Boolean(editableConfig.value) ||
+      Boolean(props.editable) ||
       displayColumns.value.some((col) => Boolean(col.valueEnum || col.valueType || col.copyable))
   )
 
@@ -1186,12 +886,8 @@
     await nextTick()
     updateScrollHeight()
     if (isManagedMode.value && !props.manualRequest) {
-      executeFetch()
+      reload()
     }
-  })
-
-  onUnmounted(() => {
-    clearPollingTimer()
   })
 
   defineExpose({

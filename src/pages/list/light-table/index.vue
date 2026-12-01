@@ -1,5 +1,4 @@
 <script setup>
-  import { ref } from 'vue'
   import { mockFetchLightTable } from '@/mock/data.js'
   import { DepartmentEnum, PublishStatusEnum } from '@/utils/enum.js'
 

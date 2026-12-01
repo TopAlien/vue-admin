@@ -1,5 +1,4 @@
 <script setup>
-  import { computed, ref } from 'vue'
   import { message } from 'ant-design-vue'
   import { Enum } from 'enum-plus'
   import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'

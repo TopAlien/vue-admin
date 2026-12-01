@@ -1,5 +1,4 @@
 <script setup>
-  import { computed, nextTick, ref, watch } from 'vue'
   import { useMagicKeys, whenever } from '@vueuse/core'
   import { useRouter } from 'vue-router'
 

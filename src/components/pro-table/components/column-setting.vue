@@ -1,6 +1,4 @@
 <script setup>
-  import { computed } from 'vue'
-
   const props = defineProps({
     /** 列显隐、顺序与固定状态配置数组：[{ key, title, visible, fixed }] */
     modelValue: {

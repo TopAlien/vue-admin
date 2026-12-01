@@ -1,4 +1,3 @@
-import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import useFetch from '@/hooks/use-fetch/index.js'
 import config from '@/config/index.js'

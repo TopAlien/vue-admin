@@ -34,6 +34,9 @@ pnpm build:prod
 # 本地预览构建产物
 pnpm preview
 
+# 运行回归测试
+pnpm test
+
 # 代码规范检查与自动修复（ESLint 9 Flat Config）
 pnpm lint
 pnpm lint:fix
@@ -46,6 +49,14 @@ pnpm format:check
 > 自定义环境可新增 `.env.[mode]` 文件，并在 `package.json` 的 `scripts` 中配置对应 `--mode [mode]`。
 > 通过 `import.meta.env` 访问环境变量，自定义变量需以 `VITE_` 开头（如 `VITE_BASE_API`、`VITE_APIFOX_TOKEN`）。
 
+### 自动导入
+
+[`vite.config.js`](./vite.config.js) 中的 `unplugin-vue-components` 会递归扫描 `src/components` 下的 `.vue` 文件，并在编译模板时按使用情况注入组件导入。业务页面可以直接写 `<ProTable />` 或 `<ModalFooter />`，分别对应 `src/components/pro-table/index.vue` 和 `src/components/modal-footer/index.vue`。
+
+在脚本里把组件当作变量使用时，例如 `h(ProTable)` 或 `<component :is="ProTable" />`，请显式导入该组件。模板中的 `<a-table>` 等 Ant Design Vue 组件由 `AntDesignVueResolver` 解析。
+
+`unplugin-auto-import` 负责脚本中的 Vue API 和 `dayjs`，例如 `ref`、`computed` 和 `watch`。插件生成 `auto-imports.d.ts` 和 `eslint-auto-imports.mjs`，供编辑器补全和 ESLint 使用。
+
 ---
 
 ## 技术栈与核心特性
@@ -53,7 +64,7 @@ pnpm format:check
 | 类别 | 技术选型与说明 |
 | --- | --- |
 | **核心框架** | `vue@3.5`、`vue-router@5`、`pinia@4`（Setup Store） |
-| **构建工具** | `vite@8`（Rolldown）、`@vitejs/plugin-vue@6`、`unplugin-vue-components`、`vite-plugin-env-parse` |
+| **构建工具** | `vite@8`（Rolldown）、`@vitejs/plugin-vue@6`、`unplugin-vue-components`、`unplugin-auto-import`、`vite-plugin-env-parse` |
 | **UI 与样式** | `ant-design-vue@4`（按需自动引入 + `zh-cn`）、`unocss@66`（`presetWind3` + `@iconify-json/carbon`）、`less` |
 | **状态枚举** | `enum-plus@3.4`（统一收口业务状态、下拉选项及颜色/图标扩展元数据） |
 | **网络请求** | 基于 `@vueuse/core@15` 的 `createFetch` 二次封装（动态 Token、超时控制、Query 拼接、401 自动登出、忽略 AbortError） |
@@ -77,7 +88,7 @@ pnpm format:check
 ```text
 src/
 ├── assets/          # 静态资源
-├── components/      # 全局与公共业务组件（ProTable、SearchBox、CheckCard 等）
+├── components/      # 可在模板中自动导入的公共组件（ProTable、ModalFooter、CheckCard 等）
 ├── config/          # 全局配置与 UnoCSS 图标 safelist
 ├── directive/       # 自定义指令（v-auth、v-loading、v-lazyImg）
 ├── hooks/           # 通用组合式函数（useFetch、useModal、useCountDown）

@@ -1,4 +1,3 @@
-import { h, computed, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import config from '@/config/index.js'
 

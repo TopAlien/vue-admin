@@ -2,6 +2,7 @@ import js from '@eslint/js'
 import pluginVue from 'eslint-plugin-vue'
 import globals from 'globals'
 import eslintConfigPrettier from 'eslint-config-prettier'
+import autoImports from './eslint-auto-imports.mjs'
 
 export default [
   {
@@ -15,7 +16,8 @@ export default [
       sourceType: 'module',
       globals: {
         ...globals.browser,
-        ...globals.es2021
+        ...globals.es2021,
+        ...autoImports.globals
       }
     },
     rules: {

@@ -1,5 +1,4 @@
 <script setup>
-  import { ref } from 'vue'
   import { Modal, message } from 'ant-design-vue'
   import {
     mockCreateSearchItem,

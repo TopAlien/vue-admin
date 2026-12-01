@@ -1,5 +1,4 @@
 <script setup>
-  import { onMounted, onUnmounted, ref, watch } from 'vue'
   import { useRouter } from 'vue-router'
   import { useEventListener } from '@vueuse/core'
   import echarts from '@/lib/echarts.js'

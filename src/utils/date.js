@@ -1,4 +1,3 @@
-import dayjs from 'dayjs'
 import { message } from 'ant-design-vue'
 
 const _getDayOrigin = (date) => {

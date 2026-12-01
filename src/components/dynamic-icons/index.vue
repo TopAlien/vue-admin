@@ -1,5 +1,4 @@
 <script setup>
-  import { ref } from 'vue'
   import CheckCard from '@/components/check-card/index.vue'
   import icons from '@/config/icons.js'
 

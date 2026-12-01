@@ -1,5 +1,4 @@
 <script setup>
-  import { watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
   import useTabsStore from '@/store/tabs.js'
 

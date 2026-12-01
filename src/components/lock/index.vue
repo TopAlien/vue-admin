@@ -1,5 +1,4 @@
 <script setup>
-  import { ref } from 'vue'
   import useSettingStore from '@/store/setting.js'
   import { message } from 'ant-design-vue'
   import { getLockPas } from '@/utils/storage.js'

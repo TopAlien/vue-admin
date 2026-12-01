@@ -1,5 +1,4 @@
 <script setup>
-  import { computed, ref } from 'vue'
   import { MOCK_HOST_NODES, mockFetchHostLogs } from '@/mock/data.js'
   import { TaskStatusEnum } from '@/utils/enum.js'
 

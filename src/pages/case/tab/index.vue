@@ -1,5 +1,4 @@
 <script setup>
-  import { ref } from 'vue'
   import 'codemirror/mode/javascript/javascript.js'
   import Codemirror from 'codemirror-editor-vue3'
 
