@@ -3,7 +3,7 @@
   import { message } from 'ant-design-vue'
   import Footer from '@/components/Footer/index.vue'
   import config from '@/config/index.js'
-  import { useRouter } from 'vue-router'
+  import { useRoute, useRouter } from 'vue-router'
   import useUserInfoStore from '@/store/user-info.js'
 
   const rulesLogin = {
@@ -14,19 +14,28 @@
   const loginRef = ref()
   const loginForm = ref({ username: '', password: '' })
 
+  const route = useRoute()
   const router = useRouter()
   const userInfo = useUserInfoStore()
-  const handleLogin = () => {
-    loginRef.value.validate().then(({ username, password }) => {
-      if (password !== 'admin' || username !== 'admin') {
-        message.error('账号或密码不正确！')
-        return
-      }
 
-      userInfo.login()
-      message.success('登录成功')
-      router.push({ path: '/' })
-    })
+  const handleLogin = () => {
+    loginRef.value
+      .validate()
+      .then(({ username, password }) => {
+        if (password !== 'admin' || username !== 'admin') {
+          message.error('账号或密码不正确！')
+          return
+        }
+
+        userInfo.login()
+        message.success('登录成功')
+
+        // 仅允许跳转到站内路径，防止开放重定向
+        const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
+        const safePath = redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/'
+        router.push(safePath)
+      })
+      .catch(() => {})
   }
 </script>
 

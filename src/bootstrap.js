@@ -1,15 +1,18 @@
 import router from '@/router/index.js'
+import { NOT_FOUND_ROUTE } from '@/router/routes.js'
 import config from '@/config/index.js'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
 import useDynamicRouterStore from '@/store/dynamic-router.js'
+import useUserInfoStore from '@/store/user-info.js'
 import { scrollToByEl } from '@/utils/index.js'
 import { getToken, setLockPas, getLockPas } from '@/utils/storage.js'
 import { setRouteEmitter } from '@/utils/router-listener.js'
 
+/** 登录页路径 */
 const LOGIN_PATH = '/login'
 
-/// set default lock screen pas
+// 初始化默认锁屏密码
 if (!getLockPas()) {
   setLockPas()
 }
@@ -17,35 +20,66 @@ if (!getLockPas()) {
 NProgress.configure({ showSpinner: false })
 
 router.beforeEach(async (to) => {
-  setRouteEmitter(to)
-
   NProgress.start()
 
-  document.title = to.meta.title || config.title
+  document.title = to.meta?.title || config.title
 
   const token = getToken()
-  if (token) {
+
+  if (!token) {
     if (to.path === LOGIN_PATH) {
-      router.replace('/')
-    } else {
-      const dynamicRouter = useDynamicRouterStore()
-      if (!dynamicRouter.syncRoutes) {
-        await dynamicRouter.getUserRoutes()
-
-        const resultRoute = await dynamicRouter.generator()
-
-        resultRoute.forEach((route) => router.addRoute(route))
-
-        dynamicRouter.syncRoutes = true
-
-        // TIP: 如果想做登录后的redirect，需要检测路径是否存在（权限变更，路径不存在等问题）
-        router.replace(to.fullPath)
-      }
+      return true
     }
-  } else {
-    to.path !== LOGIN_PATH && router.replace(`${LOGIN_PATH}?redirect=${to.fullPath}`)
+    return {
+      path: LOGIN_PATH,
+      query: { redirect: to.fullPath },
+      replace: true
+    }
   }
 
+  if (to.path === LOGIN_PATH) {
+    return { path: '/', replace: true }
+  }
+
+  const dynamicRouter = useDynamicRouterStore()
+  if (!dynamicRouter.syncRoutes) {
+    try {
+      await dynamicRouter.getUserRoutes()
+
+      const resultRoutes = await dynamicRouter.generator()
+      const routesToRegister = [...resultRoutes, NOT_FOUND_ROUTE]
+
+      routesToRegister.forEach((route) => {
+        if (!route.name || !router.hasRoute(route.name)) {
+          router.addRoute(route)
+        }
+      })
+
+      dynamicRouter.recordAddedRoutes(routesToRegister)
+      dynamicRouter.syncRoutes = true
+
+      // 动态路由注册完成后重新触发当前路径匹配
+      return { path: to.fullPath, replace: true }
+    } catch {
+      const userInfo = useUserInfoStore()
+      userInfo.logout()
+      return {
+        path: LOGIN_PATH,
+        query: { redirect: to.fullPath },
+        replace: true
+      }
+    }
+  }
+
+  return true
+})
+
+router.afterEach((to) => {
+  setRouteEmitter(to)
   scrollToByEl({ el: '.content_wrap' })
+  NProgress.done()
+})
+
+router.onError(() => {
   NProgress.done()
 })

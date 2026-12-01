@@ -4,7 +4,7 @@
   import { API_POSTS } from '@/service/posts/index.js'
 
   // 不使用await 不阻塞页面
-  const { data, isFetching, execute } = useFetch(API_POSTS.photoList).json()
+  const { data, isFetching } = useFetch(API_POSTS.photoList).json()
 
   const list = computed(() => {
     if (data.value && data.value.length) {
@@ -26,6 +26,7 @@
       hoverable
       style="width: 240px"
       v-for="photo in list"
+      :key="photo.id"
     >
       <template #cover>
         <a-image :src="photo.thumbnailUrl" />

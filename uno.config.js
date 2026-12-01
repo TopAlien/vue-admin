@@ -1,14 +1,15 @@
-import { defineConfig, presetUno } from 'unocss'
-import presetIcons from '@unocss/preset-icons/browser'
+import { defineConfig, presetWind3 } from 'unocss'
+import presetIcons from '@unocss/preset-icons'
 import safelist from './src/config/icons.js'
 
 export default defineConfig({
   presets: [
-    presetUno(),
+    presetWind3(),
     presetIcons({
       scale: 1.2,
       collections: {
-        carbon: () => import('@iconify-json/carbon/icons.json').then((i) => i.default)
+        carbon: () =>
+          import('@iconify-json/carbon/icons.json', { with: { type: 'json' } }).then((i) => i.default)
       }
     })
   ],

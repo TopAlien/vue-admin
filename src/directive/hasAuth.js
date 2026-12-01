@@ -171,15 +171,13 @@ export default {
     const routeModules = Object.keys(valueIsPlainObj ? value : modifiers)
 
     if (routeModules.length) {
-      try {
-        routeModules.forEach((module) => {
-          const curModuleValue = valueIsPlainObj ? value[module] : value
-          if (hasPer(module, curModuleValue)) {
-            setMark(el)
-            throw new Error('当前el已打标可立即跳出')
-          }
-        })
-      } catch {}
+      const matched = routeModules.some((module) => {
+        const curModuleValue = valueIsPlainObj ? value[module] : value
+        return hasPer(module, curModuleValue)
+      })
+      if (matched) {
+        setMark(el)
+      }
     } else {
       // 没有命名空间直接删除，例：v-auth='"api/list"'
       removeEl(el)

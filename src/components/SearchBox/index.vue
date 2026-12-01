@@ -6,7 +6,7 @@
   const props = defineProps({
     model: {
       type: Object,
-      default: () => {}
+      default: () => ({})
     },
     title: {
       type: String,
@@ -76,19 +76,19 @@
   </div>
 </template>
 
-<style>
+<style scoped>
   .search_box {
     display: flex;
     border-bottom: 1px solid rgb(229, 230, 235);
     margin-bottom: 16px;
   }
 
-  .search_box .ant-form-item {
+  .search_box :deep(.ant-form-item) {
     margin-bottom: 16px;
   }
 
-  .search_box .ant-select,
-  .search_box .ant-input {
+  .search_box :deep(.ant-select),
+  .search_box :deep(.ant-input) {
     width: 178px;
   }
 

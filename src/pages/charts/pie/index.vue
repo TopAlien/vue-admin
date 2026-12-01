@@ -1,5 +1,6 @@
 <script setup>
-  import { ref, onMounted } from 'vue'
+  import { ref, onMounted, onUnmounted } from 'vue'
+  import { useEventListener } from '@vueuse/core'
   import echarts from '@/lib/echarts.js'
   import PChart from './chart/p.vue'
 
@@ -561,6 +562,9 @@
 
   const pie2_chart = ref()
   const pie3_chart = ref()
+  let pieTimer = null
+  let chartInstances = []
+
   onMounted(() => {
     const pie = echarts.init(pie_chart.value, 'walden')
     pie.setOption(option)
@@ -568,13 +572,27 @@
     const pie2 = echarts.init(pie2_chart.value, 'walden')
     draw(pie2)
 
-    setInterval(function () {
-      //用setInterval做动画感觉有问题
+    pieTimer = setInterval(() => {
       draw(pie2)
     }, 100)
 
     const pie3 = echarts.init(pie3_chart.value, 'walden')
     pie3.setOption(option3)
+
+    chartInstances = [pie, pie2, pie3]
+  })
+
+  useEventListener(window, 'resize', () => {
+    chartInstances.forEach((chart) => chart.resize())
+  })
+
+  onUnmounted(() => {
+    if (pieTimer !== null) {
+      clearInterval(pieTimer)
+      pieTimer = null
+    }
+    chartInstances.forEach((chart) => chart.dispose())
+    chartInstances = []
   })
 </script>
 

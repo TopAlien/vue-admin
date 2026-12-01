@@ -2,10 +2,11 @@ import { h } from 'vue'
 import { Modal, message } from 'ant-design-vue'
 import { isVueComponent } from '@/utils/index.js'
 
-export const useModal = (modalProps) => {
-  const open = (component, props) => {
+export const useModal = (modalProps = {}) => {
+  const open = (component, props = {}) => {
     if (!isVueComponent(component)) {
       message.warn('这里强制是VueComponent，否则你不应该使用它！')
+      return
     }
 
     const modal = Modal.confirm({
@@ -15,10 +16,11 @@ export const useModal = (modalProps) => {
         {
           ...props,
           ok: (val) => {
-            props.ok && props.ok(val)
+            props?.ok?.(val)
             modal.destroy()
           },
           cancel: () => {
+            props?.cancel?.()
             modal.destroy()
           }
         },
@@ -30,6 +32,8 @@ export const useModal = (modalProps) => {
       footer: null,
       wrapClassName: 'use-modal'
     })
+
+    return modal
   }
 
   return {

@@ -2,7 +2,7 @@
   import { ref } from 'vue'
   import useSettingStore from '@/store/setting.js'
   import { message } from 'ant-design-vue'
-  import { getLockPas } from '../../utils/storage'
+  import { getLockPas } from '@/utils/storage.js'
 
   const setting = useSettingStore()
 
@@ -26,8 +26,8 @@
     <div class="lock_content">
       <img
         class="w80px h80px flex ma mt80px"
-        src="/public/vite.svg"
-        alt=""
+        src="/vite.svg"
+        alt="logo"
       />
       <h4 class="text-center mt140px">屏幕已锁定</h4>
       <a-input-group
@@ -60,7 +60,9 @@
     overflow: hidden;
 
     position: fixed;
-    z-index: 10;
+    top: 0;
+    left: 0;
+    z-index: 2000;
 
     background: rgba(255, 255, 255, 0.2);
     -webkit-backdrop-filter: blur(8px);

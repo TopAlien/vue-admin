@@ -1,14 +1,16 @@
+import { ref } from 'vue'
 import { defineStore } from 'pinia'
 
-const useCounterStore = defineStore('counter', {
-  state: () => ({ count: 0 }),
-  getters: {
-    double: (state) => state.count * 2
-  },
-  actions: {
-    increment() {
-      this.count++
-    }
+const useCounterStore = defineStore('counter', () => {
+  const count = ref(0)
+
+  const increment = () => {
+    count.value++
+  }
+
+  return {
+    count,
+    increment
   }
 })
 

@@ -13,7 +13,7 @@ import SettingGroup from './group/setting.js'
 /**
  * meta: { icon, hideInMenu, title }
  *
- * TIP path必须写完整的路径，要做跳转匹配， path必填项-要匹配路由
+ * TIP: path 必须写完整路径，用于路由与侧边菜单高亮匹配
  */
 export const BASE_ROUTE = [
   {
@@ -25,26 +25,30 @@ export const BASE_ROUTE = [
     }
   },
   ...HomeGroup,
-  ...ExceptionGroup,
-  {
-    path: '/:path(.*)*',
-    name: '404-page',
-    component: Layout,
-    meta: {
-      title: '404页面找不到'
-    },
-    children: [
-      {
-        path: '/:path(.*)*',
-        name: '404-child-page',
-        component: () => import('@/pages/exception/404-page.vue'),
-        meta: {
-          title: '404页面找不到'
-        }
-      }
-    ]
-  }
+  ...ExceptionGroup
 ]
+
+/**
+ * 404 兜底路由，需在动态路由全部挂载完成后再注册，避免刷新动态路由页面时先命中 404
+ */
+export const NOT_FOUND_ROUTE = {
+  path: '/:path(.*)*',
+  name: '404-page',
+  component: Layout,
+  meta: {
+    title: '404页面找不到'
+  },
+  children: [
+    {
+      path: '/:path(.*)*',
+      name: '404-child-page',
+      component: () => import('@/pages/exception/404-page.vue'),
+      meta: {
+        title: '404页面找不到'
+      }
+    }
+  ]
+}
 
 export const DYNAMIC_ROUTE = [
   ...ComGroup,

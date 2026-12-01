@@ -1,48 +1,67 @@
-import { h } from 'vue'
+import { h, computed, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import config from '@/config/index.js'
 
-const generator = (routerMap) => {
-  return routerMap.map((item) => {
+const EMPTY_MENU = [{ label: '', key: '' }]
+
+const generateMenus = (routerMap = []) => {
+  const menus = []
+
+  routerMap.forEach((item) => {
     const { title, hideInMenu, icon } = item.meta || {}
+    if (hideInMenu) return
+
     const currentRouter = {
       label: title,
       key: item.path,
       icon: icon ? h('i', { class: icon }) : null
-      // router警告组件是响应式时可使用 shallowRef 包裹
-      // https://cn.vuejs.org/api/reactivity-advanced.html#shallowref
     }
 
-    item.redirect && (currentRouter.redirect = item.redirect)
-
-    if (item.children && item.children.length > 0) {
-      currentRouter.children = generator(item.children)
+    if (item.redirect) {
+      currentRouter.redirect = item.redirect
     }
-    return hideInMenu ? null : currentRouter
+
+    if (item.children?.length) {
+      currentRouter.children = generateMenus(item.children)
+    }
+
+    menus.push(currentRouter)
   })
+
+  return menus
 }
 
-const emptyMenu = [{ label: '', key: '' }]
+const useSideMenuStore = defineStore('sideMenu', () => {
+  // 使用 shallowRef 避免 Vue 对菜单项中的图标 VNode 做深度响应式代理
+  const menus = shallowRef(EMPTY_MENU)
+  const menuMap = new Map()
 
-const useSideMenuStore = defineStore('sideMenu', {
-  state: () => ({ menus: emptyMenu, menuMap: new Map() }),
-  getters: {
-    onlyMenu() {
-      return config.onlyMenu
-        ? this.menus.length > 1 || (this.menus[0] && this.menus[0].children && this.menus[0].children.length)
-        : true
-    }
-  },
-  actions: {
-    changeSide(side) {
-      if(!side) return
-      
-      if (!this.menuMap.has(side.path)) {
-        this.menuMap.set(side.path, generator(side.children) || [])
-      }
+  const onlyMenu = computed(() => {
+    return config.onlyMenu
+      ? menus.value.length > 1 || Boolean(menus.value[0]?.children?.length)
+      : true
+  })
 
-      this.menus = this.menuMap.get(side.path)
+  const changeSide = (side) => {
+    if (!side) return
+
+    if (!menuMap.has(side.path)) {
+      menuMap.set(side.path, generateMenus(side.children))
     }
+
+    menus.value = menuMap.get(side.path)
+  }
+
+  const reset = () => {
+    menuMap.clear()
+    menus.value = EMPTY_MENU
+  }
+
+  return {
+    menus,
+    onlyMenu,
+    changeSide,
+    reset
   }
 })
 

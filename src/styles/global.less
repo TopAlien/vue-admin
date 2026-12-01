@@ -21,19 +21,23 @@ body {
     margin-bottom: 16px;
 }
 
-// reset smooth-scrollbar
-.scrollbar-track {
-    background: transparent !important;
+// 自定义原生滚动条样式
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
 }
 
-.scrollbar-track-y,
-.scrollbar-thumb.scrollbar-thumb-y {
-    width: 6px !important;
+::-webkit-scrollbar-track {
+    background: transparent;
 }
 
-.scrollbar-track-x,
-.scrollbar-thumb.scrollbar-thumb-x {
-    height: 6px !important;
+::-webkit-scrollbar-thumb {
+    background: rgba(144, 147, 153, 0.35);
+    border-radius: 3px;
+
+    &:hover {
+        background: rgba(144, 147, 153, 0.55);
+    }
 }
 
 //textarea:-webkit-autofill

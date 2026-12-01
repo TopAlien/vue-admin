@@ -1,5 +1,6 @@
 <script setup>
   import { computed, onMounted, ref } from 'vue'
+  import { useEventListener } from '@vueuse/core'
   import { isObject } from 'lodash-es'
   import { setTableColumn, getScrollHeight } from '@/utils/table.js'
 
@@ -34,12 +35,19 @@
 
   const columns = computed(() => setTableColumn(props.columns))
 
+  const tableSlotNames = computed(() =>
+    Object.keys(slots).filter((key) => key !== 'extraL' && key !== 'extraR')
+  )
+
   const scrollHeight = ref()
-  onMounted(() => {
+  const updateScrollHeight = () => {
     if (props.scrollAreaKey) {
       scrollHeight.value = getScrollHeight(`.${props.scrollAreaKey} .ant-table-tbody`, props.extraBottom)
     }
-  })
+  }
+
+  onMounted(updateScrollHeight)
+  useEventListener(window, 'resize', updateScrollHeight)
 </script>
 
 <template>
@@ -77,13 +85,13 @@
     }"
   >
     <template
-      v-for="(_, key, i) in slots"
-      :key="i"
-      v-slot:[key]="{ text, title, record, index, column, filtered, indent, expanded }"
+      v-for="key in tableSlotNames"
+      :key="key"
+      v-slot:[key]="slotProps"
     >
       <slot
         :name="key"
-        v-bind="{ text, title, record, index, column, filtered, indent, expanded }"
+        v-bind="slotProps"
       />
     </template>
   </a-table>

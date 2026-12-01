@@ -1,16 +1,16 @@
 <script setup>
-  import { ref, watch } from 'vue'
+  import { ref, computed, watch, onUnmounted } from 'vue'
   import { useRouter } from 'vue-router'
   import useSettingStore from '@/store/setting.js'
   import useSideMenuStore from '@/store/side-menu.js'
   import { getTabMenu, getRedirectPath } from '@/layout/sider/components/util.js'
-  import { listenerRouteChange } from '@/utils/router-listener.js'
+  import { listenerRouteChange, removeRouteListener } from '@/utils/router-listener.js'
 
   const router = useRouter()
   const setting = useSettingStore()
   const sideMenu = useSideMenuStore()
 
-  const tabMenu = getTabMenu(router.getRoutes() || [])
+  const tabMenu = computed(() => getTabMenu(router.getRoutes() || []))
 
   const handleTab = (it, isHighlight) => {
     const cPath = getRedirectPath(it)
@@ -27,15 +27,24 @@
 
   const curTabPath = ref('')
 
-  listenerRouteChange(({ path, matched }) => {
+  const handleRouteChange = ({ path, matched }) => {
     curTabPath.value = matched[0]?.path
 
-    /// 展开menu, 高亮第一个菜单
-    setting.changeMenuHighlight(Array.from(new Set([...setting.openKeys, matched[1]?.path])), [path])
+    // 展开 menu 并高亮当前菜单
+    const nextOpenKeys = matched[1]?.path
+      ? Array.from(new Set([...setting.openKeys, matched[1].path]))
+      : setting.openKeys
+    setting.changeMenuHighlight(nextOpenKeys, [path])
+  }
+
+  listenerRouteChange(handleRouteChange)
+
+  onUnmounted(() => {
+    removeRouteListener(handleRouteChange)
   })
 
   const changeSideMenus = () => {
-    curTabPath.value && sideMenu.changeSide(tabMenu.find((it) => it.path === curTabPath.value))
+    curTabPath.value && sideMenu.changeSide(tabMenu.value.find((it) => it.path === curTabPath.value))
   }
 
   watch(curTabPath, () => {
@@ -47,14 +56,11 @@
 
 <template>
   <div class="tabs_wrap">
-    <div
-      v-scrollbar
-      class="column_tabs"
-    >
+    <div class="column_tabs">
       <div
         v-for="it in tabMenu"
         :class="{ tab_item: true, active_tab: curTabPath === it.path }"
-        :key="it"
+        :key="it.path"
         @click="handleTab(it, curTabPath === it.path)"
       >
         <i :class="['block', it.meta.icon]" />
@@ -124,15 +130,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-</style>
 
-<style>
-  .column_tabs .scrollbar-track-y,
-  .column_tabs .scrollbar-thumb.scrollbar-thumb-y {
-    width: 2px !important;
+  .column_tabs::-webkit-scrollbar {
+    width: 2px;
   }
 
-  .column_tabs .scrollbar-thumb {
+  .column_tabs::-webkit-scrollbar-thumb {
     background: #cdd0d6;
   }
 </style>

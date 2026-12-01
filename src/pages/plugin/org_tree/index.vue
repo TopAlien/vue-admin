@@ -1,4 +1,7 @@
 <script setup>
+  import { Vue3TreeOrg } from 'vue3-tree-org'
+  import 'vue3-tree-org/lib/vue3-tree-org.css'
+
   const data = {
     id: 1,
     label: 'xxx科技有限公司',
@@ -30,7 +33,7 @@
 
 <template>
   <div class="h400px">
-    <vue3TreeOrg
+    <Vue3TreeOrg
       :data="data"
       center
     />

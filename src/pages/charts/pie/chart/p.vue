@@ -1,5 +1,6 @@
 <script setup>
   import { ref, onMounted, onUnmounted } from 'vue'
+  import { useEventListener } from '@vueuse/core'
   import echarts from '@/lib/echarts.js'
 
   const p_chart = ref()
@@ -398,13 +399,24 @@
   }
 
   let timer = null
+  let chartInstance = null
+
   onMounted(() => {
-    const myChart = echarts.init(p_chart.value, 'walden')
-    timer = setInterval(() => draw(myChart), 200)
+    chartInstance = echarts.init(p_chart.value, 'walden')
+    timer = setInterval(() => draw(chartInstance), 200)
+  })
+
+  useEventListener(window, 'resize', () => {
+    chartInstance?.resize()
   })
 
   onUnmounted(() => {
-    clearInterval(timer)
+    if (timer !== null) {
+      clearInterval(timer)
+      timer = null
+    }
+    chartInstance?.dispose()
+    chartInstance = null
   })
 </script>
 

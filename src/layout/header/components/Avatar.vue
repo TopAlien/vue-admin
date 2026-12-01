@@ -10,7 +10,7 @@
   const handleLogout = () => {
     userInfo.logout()
     message.success('退出成功')
-    router.push(`/login?redirect=${route.fullPath}`)
+    router.push({ path: '/login', query: { redirect: route.fullPath } })
   }
 
   const handleProfile = () => {
@@ -28,7 +28,7 @@
           shape="square"
           :style="{ backgroundColor: '#e6f4ff', color: 'black' }"
         >
-          {{ userInfo.userInfo.name }}
+          {{ userInfo.userInfo?.name }}
         </a-avatar>
         <i class="i-carbon-chevron-down down_icon" />
       </a>

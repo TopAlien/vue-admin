@@ -1,8 +1,9 @@
 <script setup>
+  import { ref } from 'vue'
   import 'codemirror/mode/javascript/javascript.js'
   import Codemirror from 'codemirror-editor-vue3'
 
-  const code = `
+  const code = ref(`
     // 非同源页面发送消息
     window.parent.postMessage('message-data', 'https://www.baidu.com')
   
@@ -14,7 +15,7 @@
       },
       false
     )
-  `
+  `)
 </script>
 <template>
   <div class="mb14px header_title">演示非同源新tab标签消息通知</div>

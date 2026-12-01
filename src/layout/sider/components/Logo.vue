@@ -1,7 +1,9 @@
-<script setup>
-  import ViteLogo from '/public/vite.svg'
-</script>
+<script setup></script>
 
 <template>
-  <img :src="ViteLogo" alt="logo" class="h32px">
+  <img
+    src="/vite.svg"
+    alt="logo"
+    class="h32px"
+  />
 </template>

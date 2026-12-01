@@ -1,5 +1,6 @@
 <script setup>
-  import { ref, onMounted } from 'vue'
+  import { ref, onMounted, onUnmounted } from 'vue'
+  import { useEventListener } from '@vueuse/core'
   import echarts from '@/lib/echarts.js'
 
   const line_chart = ref()
@@ -224,9 +225,20 @@
     ]
   }
 
+  let lineInstance = null
+
   onMounted(() => {
-    const line = echarts.init(line_chart.value, 'walden')
-    line.setOption(option)
+    lineInstance = echarts.init(line_chart.value, 'walden')
+    lineInstance.setOption(option)
+  })
+
+  useEventListener(window, 'resize', () => {
+    lineInstance?.resize()
+  })
+
+  onUnmounted(() => {
+    lineInstance?.dispose()
+    lineInstance = null
   })
 </script>
 

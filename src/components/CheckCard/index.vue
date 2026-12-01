@@ -49,12 +49,15 @@
     const curVal = it[props.fieldNames.id]
 
     if (props.multiple) {
-      const hasIndex = props.modelValue.indexOf(curVal)
+      const currentList = Array.isArray(props.modelValue) ? props.modelValue : []
+      const hasIndex = currentList.indexOf(curVal)
       if (hasIndex !== -1) {
-        props.modelValue.splice(hasIndex, 1)
-        emit('update:modelValue', props.modelValue)
+        emit(
+          'update:modelValue',
+          currentList.filter((item) => item !== curVal)
+        )
       } else {
-        emit('update:modelValue', [...props.modelValue, curVal])
+        emit('update:modelValue', [...currentList, curVal])
       }
     } else {
       emit('update:modelValue', curVal !== props.modelValue ? curVal : null)

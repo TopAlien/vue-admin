@@ -1,24 +1,25 @@
 import { unref } from 'vue'
 import { createFetch } from '@vueuse/core'
 import { message } from 'ant-design-vue'
+import router from '@/router/index.js'
+import useUserInfoStore from '@/store/user-info.js'
+import { getToken } from '@/utils/storage.js'
 
-// useFetch 没有很方便的query传参
-export const montageUrl = (originUrl, query) => {
-  const params = new URLSearchParams()
-  for (let q in query) {
-    const val = query[q]
+// =========================================================================
+// 请求常量配置
+// =========================================================================
 
-    if ((val ?? '') !== '') {
-      params.append(q, val)
-    }
-  }
+/** 默认请求超时时间（毫秒） */
+const REQUEST_TIMEOUT_MS = 15000
 
-  const connector = originUrl.includes('?') ? '&' : '?'
+/** 业务成功状态码 */
+const BUSINESS_SUCCESS_CODE = 200
 
-  return `${originUrl}${connector}${params.toString()}`
-}
+/** 未授权 HTTP 状态码 */
+const UNAUTHORIZED_STATUS = 401
 
-const codeMessage = {
+/** HTTP 状态码对应提示文案 */
+const HTTP_STATUS_MESSAGE = {
   200: '服务器成功返回请求的数据。',
   201: '新建或修改数据成功。',
   202: '一个请求已经进入后台排队（异步任务）。',
@@ -36,17 +37,53 @@ const codeMessage = {
   504: '网关超时。'
 }
 
+// =========================================================================
+// URL Query 拼接工具
+// =========================================================================
+
+/**
+ * 为 useFetch 拼接 Query String 参数，空对象不追加多余的 ? 或 &
+ */
+export const montageUrl = (originUrl, query) => {
+  if (!query || typeof query !== 'object') return originUrl
+
+  const params = new URLSearchParams()
+  Object.entries(query).forEach(([key, val]) => {
+    if ((val ?? '') !== '') {
+      params.append(key, String(val))
+    }
+  })
+
+  const queryString = params.toString()
+  if (!queryString) return originUrl
+
+  const connector = originUrl.includes('?') ? '&' : '?'
+  return `${originUrl}${connector}${queryString}`
+}
+
+// =========================================================================
+// 统一请求实例
+// =========================================================================
+
 const useFetch = createFetch({
   baseUrl: import.meta.env.VITE_BASE_API,
   options: {
+    timeout: REQUEST_TIMEOUT_MS,
+
     async beforeFetch(ctx) {
       const { options } = ctx
+      options.headers = options.headers || {}
 
-      options.headers.Authorization = `Bearer custom`
-      options.headers.apifoxToken = 'IbvbVFA8uGdREezk4bfv9'
+      const token = getToken()
+      if (token) {
+        options.headers.Authorization = `Bearer ${token}`
+      }
+
+      if (import.meta.env.VITE_APIFOX_TOKEN) {
+        options.headers.apifoxToken = import.meta.env.VITE_APIFOX_TOKEN
+      }
 
       const { params } = options
-      // 自定义 Query String Parameters 携带请求参数。 一般是get请求
       if (params && typeof params !== 'string') {
         ctx.url = montageUrl(ctx.url, unref(params))
       }
@@ -55,22 +92,39 @@ const useFetch = createFetch({
     },
 
     async afterFetch(ctx) {
-      const { code, msg } = ctx.data
-
-      if (code === 200) {
-        return ctx.data
+      if (!ctx.data || typeof ctx.data !== 'object') {
+        return ctx
       }
 
-      // 兼容多个api
-      if (code !== 200 && msg) {
+      const { code, msg, data } = ctx.data
+
+      if (code === BUSINESS_SUCCESS_CODE) {
+        return { ...ctx, data }
+      }
+
+      if (code !== undefined && code !== BUSINESS_SUCCESS_CODE) {
         message.error(msg || '服务器错误！')
       }
 
       return ctx
     },
 
-    async onFetchError({ response }) {
-      message.error(codeMessage[response?.status] || '服务器错误，请联系管理员！')
+    async onFetchError(ctx) {
+      const { response, error } = ctx
+
+      // 用户主动取消请求不弹出错误提示
+      if (error?.name === 'AbortError') {
+        return ctx
+      }
+
+      if (response?.status === UNAUTHORIZED_STATUS) {
+        const userInfo = useUserInfoStore()
+        userInfo.logout()
+        router.replace('/login')
+      }
+
+      message.error(HTTP_STATUS_MESSAGE[response?.status] || '服务器错误，请联系管理员！')
+      return ctx
     }
   },
   fetchOptions: {

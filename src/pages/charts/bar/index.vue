@@ -1,5 +1,6 @@
 <script setup>
-  import { ref, onMounted } from 'vue'
+  import { ref, onMounted, onUnmounted } from 'vue'
+  import { useEventListener } from '@vueuse/core'
   import echarts from '@/lib/echarts.js'
 
   const options = {
@@ -457,6 +458,8 @@
   const bar_chart = ref()
   const bar2_chart = ref()
   const bar3_chart = ref()
+  let chartInstances = []
+
   onMounted(() => {
     const bar = echarts.init(bar_chart.value, 'walden')
     bar.setOption(options)
@@ -466,6 +469,17 @@
 
     const bar3 = echarts.init(bar3_chart.value, 'walden')
     bar3.setOption(options3)
+
+    chartInstances = [bar, bar2, bar3]
+  })
+
+  useEventListener(window, 'resize', () => {
+    chartInstances.forEach((chart) => chart.resize())
+  })
+
+  onUnmounted(() => {
+    chartInstances.forEach((chart) => chart.dispose())
+    chartInstances = []
   })
 </script>
 

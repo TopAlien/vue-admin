@@ -110,10 +110,7 @@
     >
       modal
     </a-button>
-    <div
-      v-scrollbar
-      class="h400px overflow-auto"
-    >
+    <div class="h400px overflow-auto">
       <div class="h1000px w9000px">1237912379</div>
     </div>
     <a-datePicker />

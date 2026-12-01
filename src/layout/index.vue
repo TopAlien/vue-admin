@@ -10,10 +10,7 @@
       <LayoutSide />
     </div>
 
-      <div
-        class="content_wrap"
-        v-scrollbar
-      >
+      <div class="content_wrap">
         <div class="scroll_content">
           <router-view />
         </div>

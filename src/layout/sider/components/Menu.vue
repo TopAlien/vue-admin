@@ -19,7 +19,6 @@
 <template>
   <div
     v-show="sideMenu.onlyMenu"
-    v-scrollbar
     :class="['menu', setting.collapsed ? 'collapsed_menu' : '']"
   >
     <a-menu
