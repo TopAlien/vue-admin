@@ -1,6 +1,5 @@
 import { saveAs } from 'file-saver'
 import { writeXLSX, utils, SSF } from 'xlsx'
-import { isObject } from 'lodash-es'
 
 function generateArray(table) {
   let out = []
@@ -254,32 +253,23 @@ export const formatJson = (filterVal, jsonData) => {
 }
 
 /**
- const columns = [{ id: 'ID' }, { name: '姓名' }, { age: '年龄' }]
-
- OR
-
- const columns = [{ id: 'ID' }, { name: '姓名' }, { action: { title: '操作’, width: '120px' } }]
-
- return [['ID', '姓名', '年龄'], ['id', 'name', 'age']]
-
- getFormatDataByColumns(columns)
-
- getFormatDataByColumns(columns, ['name'])
-
+ * 从标准列配置（{ title, dataIndex }）中提取导出表头与字段键数组
+ * 用法：getFormatDataByColumns(columns, ['action'])
  */
-export const getFormatDataByColumns = (columns, excludeKeys = []) => {
-  let header = []
-  let keys = []
-  columns.forEach((it) => {
-    const key = Object.keys(it)[0]
-    const value = Object.values(it)[0]
+export const getFormatDataByColumns = (columns = [], excludeKeys = []) => {
+  const header = []
+  const keys = []
 
-    if (!excludeKeys.includes(key)) {
-      header.push(isObject(value) ? value.title : value)
-      keys.push(key)
+  columns.forEach((col) => {
+    const fieldKey = Array.isArray(col.dataIndex)
+      ? col.dataIndex.join('.')
+      : (col.dataIndex ?? col.key)
+
+    if (fieldKey && !excludeKeys.includes(fieldKey)) {
+      header.push(col.title ?? fieldKey)
+      keys.push(fieldKey)
     }
   })
 
-  console.log(header, keys)
   return [header, keys]
 }

@@ -1,6 +1,6 @@
 <script setup>
   import { computed } from 'vue'
-  import useFetch from '@/hooks/useFetch'
+  import useFetch from '@/hooks/use-fetch'
   import { API_POSTS } from '@/service/posts/index.js'
 
   // 不使用await 不阻塞页面

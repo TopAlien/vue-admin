@@ -1,6 +1,6 @@
 <script setup>
   import { reactive, ref } from 'vue'
-  import ModalFooter from '@/components/ModalFooter/index.vue'
+  import ModalFooter from '@/components/modal-footer/index.vue'
   const props = defineProps({
     initForm: {
       type: Object,

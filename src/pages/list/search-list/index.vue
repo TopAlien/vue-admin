@@ -1,106 +1,105 @@
 <script setup>
-  import { reactive, ref } from 'vue'
-  import useFetch from '@/hooks/useFetch/index.js'
-  import { API_LIST } from '@/service/list/index.js'
-  import { typeEnum } from '@/mock/data.js'
+  import { ref } from 'vue'
+  import { Modal, message } from 'ant-design-vue'
+  import {
+    mockCreateSearchItem,
+    mockDeleteSearchItems,
+    mockFetchSearchList,
+    mockToggleSearchItemStatus
+  } from '@/mock/data.js'
+  import { ContentTypeEnum, FilterMethodEnum, PublishStatusEnum } from '@/utils/enum.js'
+
+  const tableRef = ref(null)
 
   const columns = [
-    { no: '集合编号' },
-    { name: '集合名称' },
-    { type: '内容体裁' },
-    { fs: '筛选方式' },
-    { num: '内容量' },
-    { createTime: '创建时间' },
-    { status: '状态' },
-    { action: { title: '操作', width: '130px' } }
+    { title: '序号', dataIndex: 'index', valueType: 'indexBorder', width: 64 },
+    { title: '集合编号', dataIndex: 'no', search: true, copyable: true, width: 140 },
+    { title: '集合名称', dataIndex: 'name', search: true, ellipsis: true },
+    { title: '内容体裁', dataIndex: 'type', search: true, valueEnum: ContentTypeEnum, width: 140 },
+    { title: '筛选方式', dataIndex: 'fs', search: true, valueEnum: FilterMethodEnum, width: 120 },
+    {
+      title: '内容量',
+      dataIndex: 'num',
+      search: true,
+      valueType: 'digit',
+      sorter: true,
+      width: 110,
+      fieldProps: { placeholder: '最低内容量' }
+    },
+    { title: '创建时间', dataIndex: 'createTime', valueType: 'dateTime', sorter: true, width: 180 },
+    { title: '状态', dataIndex: 'status', search: true, valueEnum: PublishStatusEnum, width: 100 },
+    { title: '操作', dataIndex: 'action', key: 'action', width: 140, fixed: 'right' }
   ]
 
-  const { data, isFetching, execute } = useFetch(API_LIST.list).json()
-
-  const pagination = reactive({
-    current: 1,
-    pageSize: 10
-  })
-
-  // 必须初始化，否则Form.useForm 无法resetFields
-  const searchForm = ref({ no: null, name: null, fs: null, status: null, num: null })
-
-  const handleSearch = () => {
-    console.log('🚀 ~ file: index.vue:56 ~ handleSearch ~ searchForm.value:', searchForm.value)
-    execute()
-    pagination.current = 1
+  const handleCreate = async () => {
+    await mockCreateSearchItem()
+    message.success('新建集合成功')
+    tableRef.value?.reloadAndRest()
   }
 
-  const handleTableChange = ({ current, pageSize }) => {
-    pagination.current = current
-    pagination.pageSize = pageSize
+  const handleToggleStatus = async (record) => {
+    await mockToggleSearchItemStatus(record.no)
+    message.success(
+      record.status === PublishStatusEnum.ONLINE ? '已下线该集合' : '已重新上线该集合'
+    )
+    tableRef.value?.reload()
+  }
+
+  const handleDelete = (record) => {
+    Modal.confirm({
+      title: '删除确认',
+      content: `确定删除集合「${record.name}」吗？`,
+      okText: '确定',
+      centered: true,
+      async onOk() {
+        await mockDeleteSearchItems([record.no])
+        message.success('删除成功')
+        tableRef.value?.reload()
+      }
+    })
+  }
+
+  const handleBatchDelete = (keys, cleanSelected) => {
+    Modal.confirm({
+      title: '批量删除确认',
+      content: `确定批量删除已选中的 ${keys.length} 条记录吗？`,
+      okText: '确定',
+      centered: true,
+      async onOk() {
+        await mockDeleteSearchItems(keys)
+        message.success(`已删除 ${keys.length} 条记录`)
+        cleanSelected()
+        tableRef.value?.reload()
+      }
+    })
   }
 </script>
 
 <template>
-  <SearchBox
-    :model="searchForm"
-    @search="handleSearch"
-  >
-    <a-form
-      layout="inline"
-      :label-col="{ style: { width: '75px' } }"
-    >
-      <a-form-item label="集合编号">
-        <a-input
-          placeholder="请输入集合编号"
-          v-model:value="searchForm.no"
-        />
-      </a-form-item>
-      <a-form-item label="集合名称">
-        <a-input
-          placeholder="请输入集合名称"
-          v-model:value="searchForm.name"
-        />
-      </a-form-item>
-      <a-form-item label="筛选方式">
-        <a-select
-          v-model:value="searchForm.fs"
-          placeholder="请选择状态"
-        >
-          <a-select-option value="人工筛选">人工筛选</a-select-option>
-          <a-select-option value="规则筛选">规则筛选</a-select-option>
-        </a-select>
-      </a-form-item>
-      <a-form-item label="状态">
-        <a-select
-          v-model:value="searchForm.status"
-          placeholder="请选择状态"
-        >
-          <a-select-option value="已上线">已上线</a-select-option>
-          <a-select-option value="已下线">已下线</a-select-option>
-        </a-select>
-      </a-form-item>
-      <a-form-item label="内容量">
-        <a-input
-          placeholder="请输入内容量"
-          v-model:value="searchForm.num"
-        />
-      </a-form-item>
-    </a-form>
-
-    <template #extraL>
-      <a-button type="primary">新建</a-button>
-      <a-button>批量导入</a-button>
-    </template>
-
-    <template #extraR>
-      <a-button type="primary">导出</a-button>
-    </template>
-  </SearchBox>
-
   <ProTable
-    :data-source="data"
+    ref="tableRef"
+    header-title="查询表格"
+    row-key="no"
+    columns-state-key="search-list"
     :columns="columns"
-    :pagination="pagination"
-    @change="handleTableChange"
-    :loading="isFetching"
+    :request="mockFetchSearchList"
+    :row-selection="{}"
   >
+    <template #extraR>
+      <a-button
+        type="primary"
+        @click="handleCreate"
+      >
+        新建
+      </a-button>
+      <a-button>批量导入</a-button>
+      <a-button>导出</a-button>
+    </template>
+
+    <template #alertOption="{ selectedRowKeys, onCleanSelected }">
+      <a @click="handleBatchDelete(selectedRowKeys, onCleanSelected)">批量删除</a>
+    </template>
+
     <template #headerCell="{ column, title }">
       <template v-if="column.key === 'name'">
         <i class="i-carbon-data-collection inline-block v-sub" />
@@ -112,41 +111,26 @@
       <template v-if="column.key === 'type'">
         <div class="flex items-center">
           <img
-            :src="typeEnum[record.type]"
-            class="mr4px"
+            :src="ContentTypeEnum.raw(record.type)?.icon"
+            class="mr6px w16px h16px"
+            alt=""
           />
-          <span>{{ record.type }}</span>
+          <span>{{ ContentTypeEnum.label(record.type) }}</span>
         </div>
-      </template>
-
-      <template v-if="column.key === 'status'">
-        <a-badge
-          :color="record.status === '已下线' ? '#cccccc' : 'green'"
-          :text="record.status"
-        />
       </template>
 
       <template v-if="column.key === 'action'">
         <span>
-          <a>失效</a>
+          <a @click="handleToggleStatus(record)">
+            {{ record.status === PublishStatusEnum.ONLINE ? '下线' : '上线' }}
+          </a>
           <a-divider type="vertical" />
-          <a>删除</a>
-          <a-divider type="vertical" />
-          <a-dropdown>
-            <a
-              class="ant-dropdown-link"
-              @click.prevent
-            >
-              <i class="i-carbon-chevron-down inline-block v-sub" />
-            </a>
-            <template #overlay>
-              <a-menu>
-                <a-menu-item>操作一</a-menu-item>
-                <a-menu-item>操作二</a-menu-item>
-                <a-menu-item>操作三</a-menu-item>
-              </a-menu>
-            </template>
-          </a-dropdown>
+          <a
+            class="text-red-500"
+            @click="handleDelete(record)"
+          >
+            删除
+          </a>
         </span>
       </template>
     </template>

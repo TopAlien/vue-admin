@@ -1,5 +1,5 @@
 <script setup>
-  import TextEllipsis from '@/components/TextEllipsis/index.vue'
+  import TextEllipsis from '@/components/text-ellipsis/index.vue'
 
   const text =
     '测试文本，哇咔咔。测试文本，哇咔咔。测试文本，哇咔咔。测试文本，哇咔咔。测试文本，哇咔咔。测试文本，哇咔咔。测试文本，哇咔咔。测试文本，哇咔咔。测试文本，哇咔咔。测试文本，哇咔咔。测试文本，哇咔咔。'

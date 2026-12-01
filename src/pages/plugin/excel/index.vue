@@ -1,7 +1,12 @@
 <script setup>
   import { export_json_to_excel, formatJson, getFormatDataByColumns } from '@/vendor/excel.js'
 
-  const columns = [{ id: 'ID' }, { name: '姓名' }, { firstName: '姓氏' }, { age: '年龄' }]
+  const columns = [
+    { title: 'ID', dataIndex: 'id' },
+    { title: '姓名', dataIndex: 'name' },
+    { title: '姓氏', dataIndex: 'firstName' },
+    { title: '年龄', dataIndex: 'age' }
+  ]
 
   const list = [
     { id: 1, name: 'ealien', firstName: '周', age: 18 },
@@ -25,25 +30,24 @@
   }
 
   const columns2 = [
-    { id: 'ID' },
+    { title: 'ID', dataIndex: 'id' },
     {
-      fullName: {
-        title: '姓名组合',
-        children: [
-          {
-            title: '姓名',
-            dataIndex: 'name',
-            key: 'name'
-          },
-          {
-            title: '姓氏',
-            dataIndex: 'firstName',
-            key: 'firstName'
-          }
-        ]
-      }
+      title: '姓名组合',
+      key: 'fullName',
+      children: [
+        {
+          title: '姓名',
+          dataIndex: 'name',
+          key: 'name'
+        },
+        {
+          title: '姓氏',
+          dataIndex: 'firstName',
+          key: 'firstName'
+        }
+      ]
     },
-    { age: '年龄' }
+    { title: '年龄', dataIndex: 'age' }
   ]
 
   const handleExportExcel2 = () => {

@@ -52,7 +52,7 @@ export default [
       {
         path: `${BASE_URL}/org`,
         name: 'OrgTree',
-        component: () => import('@/pages/plugin/org_tree/index.vue'),
+        component: () => import('@/pages/plugin/org-tree/index.vue'),
         meta: {
           title: 'OrgTree',
           icon: 'i-carbon-decision-tree'
@@ -119,6 +119,15 @@ export default [
         meta: {
           title: 'Excel',
           icon: 'i-carbon-document'
+        }
+      },
+      {
+        path: `${BASE_URL}/file-viewer`,
+        name: 'FileViewer',
+        component: () => import('@/pages/plugin/file-viewer/index.vue'),
+        meta: {
+          title: '文件预览',
+          icon: 'i-carbon-document-view'
         }
       }
     ]

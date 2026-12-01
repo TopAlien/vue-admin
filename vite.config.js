@@ -70,6 +70,11 @@ export default defineConfig({
               name: 'vendor-editor',
               test: /[\\/]node_modules[\\/](codemirror|codemirror-editor-vue3)[\\/]/,
               priority: 15
+            },
+            {
+              name: 'vendor-file-viewer',
+              test: /[\\/]node_modules[\\/](@open-file-viewer|pdfjs-dist)[\\/]/,
+              priority: 15
             }
           ]
         }

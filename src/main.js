@@ -5,7 +5,7 @@ import globalComponent from '@/components/global.component.js'
 import router from '@/router/index.js'
 import 'virtual:uno.css'
 import './styles/global.less'
-import App from './App.vue'
+import App from './app.vue'
 
 import './bootstrap.js'
 

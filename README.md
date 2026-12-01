@@ -55,17 +55,20 @@ pnpm format:check
 | **核心框架** | `vue@3.5`、`vue-router@5`、`pinia@4`（Setup Store） |
 | **构建工具** | `vite@8`（Rolldown）、`@vitejs/plugin-vue@6`、`unplugin-vue-components`、`vite-plugin-env-parse` |
 | **UI 与样式** | `ant-design-vue@4`（按需自动引入 + `zh-cn`）、`unocss@66`（`presetWind3` + `@iconify-json/carbon`）、`less` |
+| **状态枚举** | `enum-plus@3.4`（统一收口业务状态、下拉选项及颜色/图标扩展元数据） |
 | **网络请求** | 基于 `@vueuse/core@15` 的 `createFetch` 二次封装（动态 Token、超时控制、Query 拼接、401 自动登出、忽略 AbortError） |
 | **可视化与打印** | `echarts@6`（`echarts/core` 按需引入 + 自动 resize/dispose）、`vue-plugin-hiprint`（局部打印与 PDF 导出） |
-| **常用插件** | `v-calendar`、`vue3-tree-org`（局部按需懒加载）、`codemirror-editor-vue3`、`vue-json-pretty`、`vue-esign`、`@fingerprintjs/fingerprintjs@5`、`idcard`、`xlsx`、`jszip`、`lodash-es`、`dayjs` |
+| **常用插件** | `@open-file-viewer/vue` + `pdfjs-dist`（PDF/Office/代码/多媒体/压缩包本地预览）、`v-calendar`、`vue3-tree-org`（局部按需懒加载）、`codemirror-editor-vue3`、`vue-json-pretty`、`vue-esign`、`@fingerprintjs/fingerprintjs@5`、`idcard`、`xlsx`、`jszip`、`lodash-es`、`dayjs` |
 | **工程化** | `eslint@9`（Flat Config）+ `eslint-plugin-vue@10` + `prettier@3` + `jsconfig.json` |
 
 ### 内置能力一览
 - **路由与权限**：标准返回值导航守卫、动态路由权限过滤、404 路由延后注册、登出自动清理动态路由与菜单缓存、登录支持安全站内 `redirect` 跳转。
-- **构建与性能优化**：Vite 8 `codeSplitting` 独立拆分 `vendor-vue`、`vendor-antd`、`vendor-echarts`、`vendor-office`、`vendor-editor`；重型插件页面局部按需引入，显著降低首屏体积。
-- **业务组件与 Hooks**：`ProTable`（区域滚动高度自适应）、`SearchBox`、`ModalFooter`、`CheckCard`、`TextMark`、`TextEllipsis`、`RadiusTabs`、`Lock` 锁屏、`useModal` 函数式弹窗、`useCountDown` 倒计时。
+- **工作台与交互体验**：新版 Dashboard 数据工作台（KPI 卡片 + ECharts 折柱趋势 + 新手漫游引导 `Tour`）、Header 同行多页签缓存（`TabsBar` + `KeepAlive` + 右键菜单）、全局 `Cmd/Ctrl + K` 命令面板模糊直达菜单。
+- **构建与性能优化**：Vite 8 `codeSplitting` 独立拆分 `vendor-vue`、`vendor-antd`、`vendor-echarts`、`vendor-office`、`vendor-editor`、`vendor-file-viewer`；重型插件页面局部按需引入，显著降低首屏体积。
+- **高级表格与表单**：对标 Ant Design ProTable 的 `pro-table`（8 个专题实战页）、分步审批表单（`StepsForm`）、动态联动与防丢失表单（自动草稿暂存 + `onBeforeRouteLeave` 离开拦截）。
+- **硬核工程案例**：大文件分片上传（SHA-256 秒传 + 并发队列 + 断点续传）、十万级虚拟滚动列表（`useVirtualList`）、`AbortController` 竞态取消与并发池、Canvas 图片压缩旋转导出、JSON/配置行级 Diff 对比器。
+- **可视化与文件预览**：ECharts 6 按需引入（柱状/折线/饼图/雷达/漏斗/实时仪表盘/散点/热力矩阵/贡献日历）、Open File Viewer 本地文件预览（PDF/Office/代码/多媒体/压缩包）。
 - **自定义指令**：`v-loading`（按钮防连点 loading，卸载自动清理）、`v-auth`（命名空间按钮级权限）、`v-lazyImg`（基于 `IntersectionObserver` 的图片懒加载，卸载自动停止监听）。
-- **视觉与交互**：原生轻量滚动条样式、`NProgress` 页面切换进度条、路由切换内容区自动回顶、Apifox 云端 Mock 数据支持。
 
 ---
 
@@ -86,7 +89,7 @@ src/
 ├── service/         # 接口路径常量定义
 ├── store/           # Pinia Setup Store（user-info、dynamic-router、side-menu、setting）
 ├── styles/          # 全局 Less 样式与变量
-├── utils/           # 存储安全解析、路由事件总线、表格与日期工具
+├── utils/           # 公共业务枚举（enum.js）、存储安全解析、路由事件总线、日期工具
 ├── vendor/          # Excel / Zip 导出工具
 ├── bootstrap.js     # 路由守卫、进度条与初始化逻辑
 └── main.js          # 应用入口
@@ -96,6 +99,15 @@ src/
 
 ## 项目部分截图
 
+### 新版核心界面
+![工作台与趋势分析](public/shot-dashboard.png)
+![ProTable 查询表格](public/shot-pro-table.png)
+![ProTable 行内编辑](public/shot-editable.png)
+![Open File Viewer 文件预览](public/shot-file-viewer.png)
+![大文件分片上传与断点续传](public/shot-chunk-upload.png)
+![热力矩阵与贡献日历图表](public/shot-charts.png)
+
+### 更多历史演示截图
 ![img14.png](public/img14.png)
 ![img15.png](public/img15.png)
 ![img16.png](public/img16.png)
@@ -113,6 +125,80 @@ src/
 ![img11.png](public/img11.png)
 ![img12.png](public/img12.png)
 ![img13.png](public/img13.png)
+
+---
+
+## ProTable 与 enum-plus 使用指南
+
+`ProTable` 统一使用标准 `{ title, dataIndex }` 列配置，原生集成 `enum-plus`：
+
+```vue
+<script setup>
+  import { ref } from 'vue'
+  import { PublishStatusEnum, FilterMethodEnum } from '@/utils/enum.js'
+  import { mockFetchSearchList } from '@/mock/data.js'
+
+  const tableRef = ref(null)
+
+  const columns = [
+    { title: '序号', dataIndex: 'index', valueType: 'indexBorder', width: 64 },
+    { title: '集合编号', dataIndex: 'no', search: true, copyable: true },
+    { title: '集合名称', dataIndex: 'name', search: true, ellipsis: true },
+    { title: '筛选方式', dataIndex: 'fs', search: true, valueEnum: FilterMethodEnum },
+    { title: '内容量', dataIndex: 'num', search: true, valueType: 'digit', sorter: true },
+    { title: '创建时间', dataIndex: 'createTime', valueType: 'dateTime', sorter: true },
+    { title: '状态', dataIndex: 'status', search: true, valueEnum: PublishStatusEnum },
+    { title: '操作', dataIndex: 'action', key: 'action', width: 140, fixed: 'right' }
+  ]
+</script>
+
+<template>
+  <ProTable
+    ref="tableRef"
+    header-title="查询表格"
+    row-key="no"
+    columns-state-key="search-list"
+    :columns="columns"
+    :request="mockFetchSearchList"
+    :row-selection="{}"
+  >
+    <template #extraR>
+      <a-button type="primary" @click="tableRef?.reload()">新建</a-button>
+    </template>
+
+    <template #bodyCell="{ column, record }">
+      <!-- 只需自定义关心的列，其余列自动走内置 valueEnum / valueType / copyable 渲染 -->
+      <template v-if="column.key === 'action'">
+        <a>编辑</a>
+      </template>
+    </template>
+  </ProTable>
+</template>
+```
+
+### 核心配置项说明
+- **列声明式属性**：
+  - `search: true`：自动加入顶部查询栏（支持列级 `transform: (val) => ({ startDate, endDate })` 拆分日期区间）。
+  - `valueEnum`：直接传入 `enum-plus` 实例，单元格自动读取 `.label()` 并在存在 `color`/`status` 元数据时渲染 `a-badge`（配合 `valueType: 'tag'` 可渲染彩色 `a-tag`）。
+  - `valueType`：支持 `'index'` | `'indexBorder'` | `'date'` | `'dateTime'` | `'dateRange'` | `'digit'` | `'money'` | `'percent'` | `'progress'` | `'tag'` | `'avatar'` | `'code'` | `'image'` | `'select'` | `'option'`。
+  - `editable`：行内编辑模式下自动匹配输入控件，传 `editable: false` 锁定只读列。
+  - `copyable: true`：自动附带一键复制图标；`hideInTable: true` / `hideInSearch: true` 控制显隐。
+- **组件 Props 与实例方法**：
+  - `request(params, sorter, filters)`：托管分页、加载态与并发防竞态；支持 `polling`（定时自动轮询，最小 2000ms）、`debounceTime`、`beforeSearchSubmit`、`postData`。
+  - `search`：传 `{ filterType: 'light' }` 切换紧凑单行轻量筛选条（`LightFilter`）；传 `false` 隐藏搜索栏。
+  - `editable`：开启行内可编辑表格（`{ type: 'single' | 'multiple', onSave, onDelete, onCancel }`），支持 `v-model:data-source`。
+  - `toolbar` & `options`：支持 `toolbar.menu` 状态分段 Tabs、`subTitle`、`tooltip`、`options.search` 右侧快捷搜索框，以及刷新 / 密度 / 列设置（显隐、排序、左右固定列，`columnsStateKey` 本地持久化）/ 全屏。
+  - `ref` 暴露方法：`reload()`、`reloadAndRest()`、`reset()`、`clearSelected()`、`startEditable(rowKey)`、`cancelEditable(rowKey)`、`saveEditable(rowKey)`、`getParams()`、`getDataSource()`。
+
+### 内置演示路由（`/list` 菜单组）
+- `/list/search`：综合查询表格（栅格折叠查询、排序、多选批量删除、复制与持久化）
+- `/list/editable`：行内编辑表格（单行/多行实时编辑、新增行自动进入编辑态）
+- `/list/polling`：轮询监控表格（2.5s 自动轮询、顶部状态 Tabs、快捷搜索、可展开日志行、底部汇总栏）
+- `/list/light`：轻量筛选报表（`LightFilter`、日期区间 `transform`、多级分组表头、左右固定列与区域滚动）
+- `/list/split`：左右联动表格（左侧节点选择通过 `:params` 自动驱动右侧日志表格重载）
+- `/list/nested`：嵌套子表格（`#expandedRowRender` 内嵌精简子 `ProTable`）
+- `/list/manual`：手动触发与防抖（`manual-request`、`debounce-time`、自定义 `#emptyText`）
+- `/list/value-type`：ValueType 展厅（内置全量 `valueType` 与空值占位速查）
 
 ---
 

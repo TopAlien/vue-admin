@@ -1,7 +1,7 @@
 <script setup>
   import { message, Modal } from 'ant-design-vue'
-  import { useModal } from '@/hooks/useModal/index.js'
-  import MenuFormModal from './MenuFormModal.vue'
+  import { useModal } from '@/hooks/use-modal/index.js'
+  import MenuFormModal from './menu-form-modal.vue'
 
   const props = defineProps({
     list: {
@@ -11,12 +11,12 @@
   })
 
   const columns = [
-    { id: '菜单ID' },
-    { title: '菜单名称' },
-    { name: '菜单Name' },
-    { path: '菜单Path' },
-    { status: '状态' },
-    { action: { title: '操作', width: '100px' } }
+    { title: '菜单ID', dataIndex: 'id' },
+    { title: '菜单名称', dataIndex: 'title' },
+    { title: '菜单Name', dataIndex: 'name' },
+    { title: '菜单Path', dataIndex: 'path' },
+    { title: '状态', dataIndex: 'status' },
+    { title: '操作', dataIndex: 'action', key: 'action', width: '100px' }
   ]
 
   const handleStatus = (record) => {

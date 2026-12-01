@@ -1,6 +1,6 @@
 <script setup>
   import bannerImage from '@/assets/login-banner.png'
-  import Logo from '@/layout/sider/components/Logo.vue'
+  import Logo from '@/layout/sider/components/logo.vue'
 
   const carouselItem = [
     {

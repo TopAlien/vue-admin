@@ -4,6 +4,7 @@ import ComGroup from './group/com.js'
 import PluginGroup from './group/plugin.js'
 import CaseGroup from './group/case.js'
 import ListGroup from './group/list.js'
+import FormGroup from './group/form.js'
 import ExceptionGroup from './group/exception.js'
 import ChartGroup from './group/chart.js'
 import PrintGroup from './group/print.js'
@@ -51,12 +52,13 @@ export const NOT_FOUND_ROUTE = {
 }
 
 export const DYNAMIC_ROUTE = [
-  ...ComGroup,
-  ...PluginGroup,
+  ...ListGroup,
+  ...FormGroup,
   ...CaseGroup,
   ...ChartGroup,
+  ...PluginGroup,
+  ...ComGroup,
   ...UserGroup,
-  ...ListGroup,
   ...PrintGroup,
   ...SettingGroup
 ]

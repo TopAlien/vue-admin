@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import DynamicIcons from '@/components/DynamicIcons/index.vue'
+import DynamicIcons from '@/components/dynamic-icons/index.vue'
 
 const radioVal = ref(1)
 const muVal = ref([1, 5])

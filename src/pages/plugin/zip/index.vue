@@ -3,25 +3,24 @@
   import { export_txt_to_zip } from '@/vendor/zip.js'
 
   const columns = [
-    { id: 'ID' },
+    { title: 'ID', dataIndex: 'id' },
     {
-      fullName: {
-        title: '姓名组合',
-        children: [
-          {
-            title: '姓名',
-            dataIndex: 'name',
-            key: 'name'
-          },
-          {
-            title: '姓氏',
-            dataIndex: 'firstName',
-            key: 'firstName'
-          }
-        ]
-      }
+      title: '姓名组合',
+      key: 'fullName',
+      children: [
+        {
+          title: '姓名',
+          dataIndex: 'name',
+          key: 'name'
+        },
+        {
+          title: '姓氏',
+          dataIndex: 'firstName',
+          key: 'firstName'
+        }
+      ]
     },
-    { age: '年龄' }
+    { title: '年龄', dataIndex: 'age' }
   ]
 
   const list = [

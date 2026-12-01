@@ -1,40 +1,62 @@
 import * as echarts from 'echarts/core'
 import {
+  CalendarComponent,
   DatasetComponent,
-  TooltipComponent,
+  GraphicComponent,
   GridComponent,
   LegendComponent,
+  RadarComponent,
   TitleComponent,
-  GraphicComponent,
-  ToolboxComponent
+  ToolboxComponent,
+  TooltipComponent,
+  VisualMapComponent
 } from 'echarts/components'
 import {
   BarChart,
-  LineChart,
-  PieChart,
-  GaugeChart,
   CustomChart,
+  FunnelChart,
+  GaugeChart,
   GraphChart,
+  HeatmapChart,
+  LineChart,
   LinesChart,
-  PictorialBarChart
+  PictorialBarChart,
+  PieChart,
+  RadarChart,
+  ScatterChart
 } from 'echarts/charts'
 import { CanvasRenderer } from 'echarts/renderers'
 import walden from './theme/walden.project.json'
 
 const components = [
-  ToolboxComponent,
+  CalendarComponent,
   DatasetComponent,
-  TooltipComponent,
+  GraphicComponent,
   GridComponent,
   LegendComponent,
+  RadarComponent,
   TitleComponent,
-  GraphicComponent
+  ToolboxComponent,
+  TooltipComponent,
+  VisualMapComponent
 ]
 
-const charts = [BarChart, LineChart, PieChart, GaugeChart, CustomChart, GraphChart, LinesChart, PictorialBarChart]
+const charts = [
+  BarChart,
+  CustomChart,
+  FunnelChart,
+  GaugeChart,
+  GraphChart,
+  HeatmapChart,
+  LineChart,
+  LinesChart,
+  PictorialBarChart,
+  PieChart,
+  RadarChart,
+  ScatterChart
+]
 
 echarts.use([...components, ...charts, CanvasRenderer])
-
 echarts.registerTheme('walden', walden.theme)
 
 export default echarts

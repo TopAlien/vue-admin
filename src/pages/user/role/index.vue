@@ -1,36 +1,34 @@
 <script setup>
   import { message, Modal } from 'ant-design-vue'
-  import RoleFormModal from './components/RoleFormModal.vue'
-  import useFetch from '@/hooks/useFetch/index.js'
-  import { useModal } from '@/hooks/useModal/index.js'
+  import RoleFormModal from './components/role-form-modal.vue'
+  import useFetch from '@/hooks/use-fetch/index.js'
+  import { useModal } from '@/hooks/use-modal/index.js'
   import { API_USER } from '@/service/user/index.js'
+  import { EnableStatusEnum } from '@/utils/enum.js'
 
   const columns = [
-    { id: 'ID' },
-    { name: '角色名称' },
-    {
-      cover: '权限覆盖率'
-    },
-    { status: '角色状态' },
-    {
-      action: {
-        title: '操作',
-        width: '90px'
-      }
-    }
+    { title: 'ID', dataIndex: 'id' },
+    { title: '角色名称', dataIndex: 'name' },
+    { title: '权限覆盖率', dataIndex: 'cover' },
+    { title: '角色状态', dataIndex: 'status', valueEnum: EnableStatusEnum },
+    { title: '操作', dataIndex: 'action', key: 'action', width: '90px' }
   ]
 
-  const { data, isFetching } = useFetch(API_USER.roleList).json()
+  const { data, isFetching, execute } = useFetch(API_USER.roleList).json()
 
   const handleStatus = (record) => {
-    const title = record.status === 1 ? '禁用' : '启用'
+    const nextAction =
+      record.status === EnableStatusEnum.ENABLED
+        ? EnableStatusEnum.label(EnableStatusEnum.DISABLED)
+        : EnableStatusEnum.label(EnableStatusEnum.ENABLED)
+
     Modal.confirm({
       title: '提示',
-      content: `此操作将${title}此角色，是否继续？`,
+      content: `此操作将${nextAction}此角色，是否继续？`,
       okText: '确定',
       centered: true,
       onOk() {
-        message.success(`${title}成功`)
+        message.success(`${nextAction}成功`)
       }
     })
   }
@@ -39,9 +37,8 @@
   const handleRoleModal = (record) => {
     modal.open(RoleFormModal, {
       initForm: record,
-      ok(val) {
-        console.log(val)
-        console.log('ok')
+      ok() {
+        execute()
       }
     })
   }
@@ -49,9 +46,11 @@
 
 <template>
   <ProTable
+    header-title="角色管理"
     :columns="columns"
     :data-source="data"
     :loading="isFetching"
+    @reload="execute"
   >
     <template #extraR>
       <a-button
@@ -63,16 +62,15 @@
     </template>
 
     <template #bodyCell="{ column, record }">
-      <template v-if="column.dataIndex === 'status'">
-        <a-badge
-          :color="['red', 'green'][record.status]"
-          :text="record.status ? '启用' : '禁用'"
-        />
-      </template>
-
       <template v-if="column.dataIndex === 'action'">
         <span>
-          <a @click="handleStatus(record)">{{ record.status === 1 ? '禁用' : '启用' }}</a>
+          <a @click="handleStatus(record)">
+            {{
+              record.status === EnableStatusEnum.ENABLED
+                ? EnableStatusEnum.label(EnableStatusEnum.DISABLED)
+                : EnableStatusEnum.label(EnableStatusEnum.ENABLED)
+            }}
+          </a>
           <a-divider type="vertical" />
           <a @click="handleRoleModal(record)">编辑</a>
         </span>

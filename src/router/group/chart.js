@@ -39,6 +39,33 @@ export default [
           title: '饼图',
           icon: 'i-carbon-chart-pie'
         }
+      },
+      {
+        path: `${BASE_URL}/radar`,
+        name: 'Chart_Radar',
+        component: () => import('@/pages/charts/radar/index.vue'),
+        meta: {
+          title: '雷达图与漏斗',
+          icon: 'i-carbon-chart-radar'
+        }
+      },
+      {
+        path: `${BASE_URL}/gauge`,
+        name: 'Chart_Gauge',
+        component: () => import('@/pages/charts/gauge/index.vue'),
+        meta: {
+          title: '实时仪表盘',
+          icon: 'i-carbon-meter'
+        }
+      },
+      {
+        path: `${BASE_URL}/heatmap`,
+        name: 'Chart_Heatmap',
+        component: () => import('@/pages/charts/heatmap/index.vue'),
+        meta: {
+          title: '热力图与日历',
+          icon: 'i-carbon-grid'
+        }
       }
     ]
   }

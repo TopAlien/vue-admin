@@ -1,7 +1,7 @@
 <script setup>
   import { ref } from 'vue'
   import { message } from 'ant-design-vue'
-  import Footer from '@/components/Footer/index.vue'
+  import Footer from '@/components/footer/index.vue'
   import config from '@/config/index.js'
   import { useRoute, useRouter } from 'vue-router'
   import useUserInfoStore from '@/store/user-info.js'

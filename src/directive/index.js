@@ -1,6 +1,6 @@
-import auth from './hasAuth.js'
+import auth from './has-auth.js'
 import loading from './loading.js'
-import lazyImg from './lazyImg.js'
+import lazyImg from './lazy-img.js'
 
 const directives = {
   auth,
