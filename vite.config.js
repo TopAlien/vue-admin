@@ -72,8 +72,9 @@ export default defineConfig({
               priority: 15
             },
             {
-              name: 'vendor-file-viewer',
-              test: /[\\/]node_modules[\\/](@open-file-viewer|pdfjs-dist)[\\/]/,
+              // 文件预览器的 Prism 语言扩展需在核心初始化后按需加载，此处分组只包含 PDF.js。
+              name: 'vendor-pdf',
+              test: /[\\/]node_modules[\\/]pdfjs-dist[\\/]/,
               priority: 15
             }
           ]
